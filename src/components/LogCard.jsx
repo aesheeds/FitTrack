@@ -7,7 +7,7 @@ const STATUS_META = {
   'Skipped':    { label: 'Skipped',    cls: 'badge-gray',   strip: 'strip-gray'   },
 };
 
-export default function LogCard({ log, onEdit, onDelete }) {
+export default function LogCard({ log, onEdit, onDelete, readOnly = false }) {
   const meta = STATUS_META[log.status] ?? STATUS_META['Completed'];
 
   return (
@@ -20,10 +20,12 @@ export default function LogCard({ log, onEdit, onDelete }) {
             <span className={getCategoryBadgeClass(log.category)}>{log.category}</span>
           </div>
         </div>
-        <div className="log-card-actions">
-          <button className="btn btn-ghost btn-icon btn-sm" onClick={onEdit}  title="Edit">✏️</button>
-          <button className="btn btn-ghost btn-icon btn-sm" onClick={onDelete} title="Delete">🗑️</button>
-        </div>
+        {!readOnly && (
+          <div className="log-card-actions">
+            <button className="btn btn-ghost btn-icon btn-sm" onClick={onEdit}  title="Edit">✏️</button>
+            <button className="btn btn-ghost btn-icon btn-sm" onClick={onDelete} title="Delete">🗑️</button>
+          </div>
+        )}
       </div>
 
       <p className="log-card-name">

@@ -1,0 +1,152 @@
+/* ── Today's Workout Card ── */
+.db-today-plans {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+/* cards inside the plans wrapper don't need their own bottom margin */
+.db-today-plans .db-today-card {
+  margin-bottom: 0;
+}
+
+.db-today-card {
+  margin-bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.db-today-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.db-today-info {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.db-today-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--text-dim);
+}
+
+.db-today-name {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.2;
+}
+
+.db-today-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.db-exercise-count {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.db-start-btn {
+  flex-shrink: 0;
+}
+
+/* Exercise chips */
+.db-ex-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.db-ex-chip {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  background: var(--bg-hover);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+}
+
+.db-ex-more {
+  color: var(--text-dim);
+  border-style: dashed;
+}
+
+/* Rest Day variant */
+.db-rest-card {
+  flex-direction: row;
+  align-items: center;
+  gap: 18px;
+}
+
+.db-rest-icon {
+  font-size: 2rem;
+  flex-shrink: 0;
+}
+
+.db-rest-sub {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-top: 3px;
+}
+
+/* ── Quick Stats Row ── */
+.db-stats-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 28px;
+}
+
+.db-stat-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 3px;
+  padding: 20px 12px;
+}
+
+.db-stat-icon  { font-size: 1.4rem; margin-bottom: 4px; }
+.db-stat-value { font-size: 1.7rem; font-weight: 700; color: var(--text); line-height: 1; }
+.db-stat-label { font-size: 0.78rem; color: var(--text-muted); font-weight: 500; margin-top: 4px; }
+
+/* ── Recent Activity Section ── */
+.db-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.db-section-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* ── Responsive ── */
+@media (max-width: 600px) {
+  .db-today-header { flex-direction: column; align-items: flex-start; }
+  .db-start-btn    { width: 100%; justify-content: center; }
+  .db-stats-row    { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .db-stat-value   { font-size: 1.4rem; }
+}
+
+@media (max-width: 380px) {
+  .db-stats-row  { grid-template-columns: repeat(3, 1fr); }
+  .db-stat-value { font-size: 1.2rem; }
+  .db-stat-label { font-size: 0.7rem; }
+}

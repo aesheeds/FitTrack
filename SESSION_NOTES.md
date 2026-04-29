@@ -14,12 +14,13 @@ A fully client-side workout tracker with:
 - LocalStorage persistence (no backend)
 - Dark/light purple theme with smooth toggle
 - Filter workouts by category or status
-- Simple stats summary
+- Dashboard with today's plan, quick stats, and recent activity
+- Simple stats summary with weekly bar chart and category breakdown
 - Custom workout day plans with per-exercise configuration
 - Active workout session flow with per-type trackers:
   - **Reps-based** → tap-to-increment rep counter + set tracker
-  - **Cardio** → live stopwatch (optional target duration)
-  - **Timed** → count-up timer (e.g. plank, wall sit)
+  - **Cardio** → live stopwatch (optional target duration + progress bar)
+  - **Timed** → countdown timer (auto-completes at 0) or count-up
 
 ---
 
@@ -71,7 +72,7 @@ A fully client-side workout tracker with:
 
 | Page | Route Key | Status |
 |---|---|---|
-| Dashboard | `dashboard` | ⏳ Next up |
+| Dashboard | `dashboard` | ✅ Complete |
 | Workout Plans | `plans` | ✅ Complete |
 | Workout Log | `log` | ✅ Complete |
 | Stats | `stats` | ✅ Complete |
@@ -82,9 +83,9 @@ A fully client-side workout tracker with:
 
 ```
 src/
-├── App.jsx                     # App shell, page routing
+├── App.jsx                     # App shell, page routing, activeSession state
 ├── App.css                     # Layout — sidebar offset, .page centering
-├── index.css                   # Global design system (theme vars, buttons, cards, modals, etc.)
+├── index.css                   # Global design system (theme vars, buttons, cards, modals, animations)
 ├── main.jsx
 │
 ├── context/
@@ -102,13 +103,14 @@ src/
 │   ├── Sidebar.jsx / .css       # Fixed sidebar nav + theme switch toggle
 │   ├── PlanCard.jsx / .css      # Plan summary card (name, day, category, exercise preview)
 │   ├── PlanModal.jsx / .css     # Create/Edit plan modal with full exercise builder
-│   ├── LogCard.jsx / .css       # Log entry card with inset status-colour strip
+│   ├── LogCard.jsx / .css       # Log entry card — readOnly prop hides edit/delete (used on Dashboard)
 │   ├── LogModal.jsx / .css      # Create/Edit log modal (date, status, plan link, category, notes)
+│   ├── WorkoutSession.jsx / .css# Full-screen active session — exercise nav, per-type trackers, auto-log
 │   └── ConfirmDialog.jsx        # Reusable delete confirmation modal (portal-based)
 │
 └── pages/
-    ├── Dashboard.jsx            # ⏳ Placeholder
-    ├── Plans.jsx / .css         # ✅ Full CRUD workout plans
+    ├── Dashboard.jsx / .css     # ✅ Today's plans, quick stats, recent activity
+    ├── Plans.jsx / .css         # ✅ Full CRUD workout plans with category filter
     ├── Log.jsx / .css           # ✅ Full CRUD workout log with dual filters
     └── Stats.jsx / .css         # ✅ Summary cards + weekly bar chart + category breakdown
 ```
@@ -137,7 +139,7 @@ src/
 
 ### Step 3 — Workout Log ✅
 - `Log.jsx` — dual filter bar (Status + Category), sorted newest-first list, empty states
-- `LogCard.jsx` — inset `box-shadow` status strip (green/amber/gray), date, plan name, badges, duration, notes preview
+- `LogCard.jsx` — inset `box-shadow` status strip (green/amber/gray), date, plan name, badges, duration, notes preview; `readOnly` prop hides edit/delete on Dashboard
 - `LogModal.jsx` — date picker, status pill selector, linked plan (auto-fills category), duration, notes textarea
 - Linked plan name stored on log entry so it survives plan deletion
 
@@ -147,6 +149,26 @@ src/
 - Category breakdown — sorted by count, coloured bars matching badge colours, spring-animated
 - Empty state if no logs exist
 - All computed with `useMemo` from live log data
+
+### Step 5 — Dashboard ✅
+- Greeting with today's date and day name
+- "Today's Workout" section — shows **all** plans assigned to today's day (supports multiple), or a "Rest Day" card when none assigned; each card shows plan name, category badge, exercise count, and up to 4 exercise name chips
+- 3 quick-stat mini-cards: 🔥 Day Streak, 📅 This Week (completed sessions since Monday), ✅ Completion Rate
+- Recent Activity feed — last 5 log entries using `<LogCard readOnly />`
+- Bugs fixed: double margin on multi-plan cards; `plan.exercises ?? []` guard for old localStorage data
+
+### Step 6 — Active Workout Session ✅
+- `App.jsx` — added `activeSession` state; passes `onStartWorkout` prop to all pages (Dashboard uses it, others ignore it); renders `<WorkoutSession>` portal when active; on finish navigates to Log page
+- `Dashboard.jsx` — "Start Workout" button now live; calls `onStartWorkout(plan)` for the specific plan clicked
+- `WorkoutSession.jsx / .css` — full-screen portal overlay:
+  - Header: ✕ Cancel (left), plan name (center), live elapsed timer (right)
+  - Thin progress bar + "Exercise X of Y · N done" label
+  - Exercise card per exercise with name, optional notes, done badge when complete
+  - **Reps tracker**: "Set X of Y" label, big tap-area to count reps, target display, Reset / Complete Set buttons; shows completion state when all sets done
+  - **Cardio tracker**: MM:SS stopwatch counting up, optional progress bar toward target minutes, Start/Pause + ✓ Done
+  - **Timed tracker**: counts down from target seconds (auto-completes at 0), or counts up if no target; Start/Pause + ✓ Done + Reset
+  - Navigation: ← Previous / Next → buttons; last exercise shows 🏁 Finish Workout
+  - Finish Workout: calls `addLog` with `{ planId, planName, date: today, status: Completed, category, duration: elapsed minutes }`; session closes and Log page opens
 
 ---
 
@@ -170,6 +192,9 @@ src/
 | Streak "yesterday" calc wrong | `Date.now() - 86400000` → UTC | Local date arithmetic with `setDate(getDate() - 1)` |
 | Streak breaks near DST transitions | UTC-parsed dates → 23h day → `diff !== 1` | Parse streak dates at noon (`T12:00:00`) |
 | Content left-aligned on wide screens | `.page` had no `margin: 0 auto` | Added `margin: 0 auto` |
+| Dashboard only showed first today-plan | `plans.find()` returns first match | Switched to `plans.filter()`, renders a card per plan |
+| Double bottom margin on today-plan cards | `.db-today-card` has own `margin-bottom`; wrapper also has one | `.db-today-plans .db-today-card { margin-bottom: 0 }` |
+| `plan.exercises` crash on old localStorage data | Missing exercises field → `.length` throws | Guard with `plan.exercises ?? []` in Dashboard and WorkoutSession |
 
 ---
 
@@ -181,6 +206,8 @@ src/
 - **Plan name stored on log** — display survives plan deletion
 - **Noon for streak date parsing** — `T12:00:00` keeps diffs accurate across DST transitions
 - **`min-height: 0` on flex overflow children** — required or `overflow-y: auto` is silently ignored
+- **Session state in App.jsx** — `activeSession` lives at shell level so the portal overlays everything; `onStartWorkout` prop passed to all pages (unused pages silently ignore it)
+- **WorkoutSession calls `addLog` directly** — it lives inside `AppProvider` so it can use `useApp()` without prop-drilling the function down from App.jsx
 
 ---
 
@@ -188,9 +215,7 @@ src/
 
 | Step | Feature | Notes |
 |---|---|---|
-| **Step 5** | **Dashboard** | Today's plan, quick stat summary cards, recent activity, streak display |
-| **Step 6** | **Active Workout Session** | "Start Workout" flow — rep counter (tap to count), stopwatch (cardio), countdown timer (timed), auto-log on finish |
-| **Step 7** | **Polish** | Responsive edge cases, loading/saving feedback, any remaining empty states |
+| **Step 7** | **Polish** | Responsive edge cases, any remaining empty states, UX refinements |
 
 ---
 
@@ -220,17 +245,12 @@ CATEGORY_COLORS = {
 
 ## Where to Pick Up Next Session
 
-**Resume at Step 5 — Dashboard.**
+**All 6 steps are complete. Resume at Step 7 — Polish.**
 
-The Dashboard page is currently a placeholder at `src/pages/Dashboard.jsx`.  
-It should show:
-1. A greeting with today's date and day of week
-2. Today's assigned workout plan (matched by `plan.day === todayDayName`) with a "Start Workout" button
-3. Quick stat summary (streak, this week's count, completion rate) — pull from the same helpers used in Stats
-4. Recent activity feed (last 3–5 log entries) — reuse `LogCard` or a slimmed-down version
-
-After Dashboard, move to **Step 6 — Active Workout Session**, which is the most complex feature:
-- "Start Workout" button on the Dashboard (and optionally on PlanCard) opens a full-screen session view
-- Exercises shown one by one (or as a scrollable list)
-- Per type: rep counter (tap + set advance), stopwatch (cardio), countdown timer (timed)
-- "Finish Workout" auto-creates a log entry with status Completed
+Areas to review for Step 7:
+- Responsive layout on very small screens (< 360px)
+- WorkoutSession on mobile: tap target sizes, timer readability
+- Empty state when a plan has 0 exercises and user tries to start it (currently handled with a message)
+- Consider adding a "Reset" button to the Cardio tracker (currently has no way to reset to 0:00)
+- Consider showing a session summary screen before closing (exercises done, total time) instead of going straight to the Log page
+- Any remaining light-mode contrast issues

@@ -5,6 +5,7 @@ import Dashboard from './pages/Dashboard';
 import Plans from './pages/Plans';
 import Log from './pages/Log';
 import Stats from './pages/Stats';
+import WorkoutSession from './components/WorkoutSession';
 import { useTheme } from './hooks/useTheme';
 import './App.css';
 
@@ -13,6 +14,7 @@ const PAGES = { dashboard: Dashboard, plans: Plans, log: Log, stats: Stats };
 function AppShell() {
   const [page, setPage] = useState('dashboard');
   const [menuOpen, setMenuOpen] = useState(false);
+  const [activeSession, setActiveSession] = useState(null);
   const { theme, toggle: toggleTheme } = useTheme();
   const Page = PAGES[page];
 
@@ -43,9 +45,17 @@ function AppShell() {
         </header>
 
         <main className="app-content">
-          <Page />
+          <Page onStartWorkout={plan => setActiveSession({ plan })} />
         </main>
       </div>
+
+      {activeSession && (
+        <WorkoutSession
+          plan={activeSession.plan}
+          onFinish={() => { setActiveSession(null); setPage('log'); }}
+          onCancel={() => setActiveSession(null)}
+        />
+      )}
     </div>
   );
 }
