@@ -1,0 +1,34 @@
+/* ── Status Selector ── */
+.lm-status-selector {
+  display: flex;
+  gap: 8px;
+}
+
+.lm-status-btn {
+  flex: 1;
+  padding: 7px 6px;
+  border-radius: var(--radius);
+  font-size: 0.82rem;
+  font-weight: 500;
+  background: var(--bg-hover);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  transition: all var(--transition);
+  text-align: center;
+}
+.lm-status-btn:hover { color: var(--text); }
+
+/* Per-status active colours */
+.lm-status-btn.lm-status-green.active  { background: rgba(74,222,128,0.15);  color: var(--green);  border-color: var(--green);  }
+.lm-status-btn.lm-status-yellow.active { background: rgba(251,191,36,0.15);  color: var(--yellow); border-color: var(--yellow); }
+.lm-status-btn.lm-status-gray.active   { background: rgba(92,79,120,0.3);    color: var(--text-muted); border-color: var(--text-muted); }
+
+[data-theme="light"] .lm-status-btn.lm-status-green.active  { color: #15803d; border-color: #15803d; background: rgba(21,128,61,0.1); }
+[data-theme="light"] .lm-status-btn.lm-status-yellow.active { color: #92400e; border-color: #d97706; background: rgba(217,119,6,0.1); }
+[data-theme="light"] .lm-status-btn.lm-status-gray.active   { color: var(--purple-800); border-color: var(--purple-700); }
+
+.lm-textarea {
+  resize: vertical;
+  min-height: 72px;
+  line-height: 1.5;
+}

@@ -1,0 +1,85 @@
+.log-card {
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  /* inset box-shadow is painted inside the element and respects border-radius natively */
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+/* status strip via inset shadow — no pseudo-element, no overflow: hidden needed */
+.strip-green  { box-shadow: inset 4px 0 0 var(--green); }
+.strip-yellow { box-shadow: inset 4px 0 0 var(--yellow); }
+.strip-gray   { box-shadow: inset 4px 0 0 var(--text-dim); }
+
+/* combine strip + hover ring */
+.strip-green.log-card:hover  { border-color: var(--purple-700); box-shadow: inset 4px 0 0 var(--green),   0 0 0 1px var(--purple-800); }
+.strip-yellow.log-card:hover { border-color: var(--purple-700); box-shadow: inset 4px 0 0 var(--yellow),  0 0 0 1px var(--purple-800); }
+.strip-gray.log-card:hover   { border-color: var(--purple-700); box-shadow: inset 4px 0 0 var(--text-dim),0 0 0 1px var(--purple-800); }
+
+/* top row */
+.log-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.log-card-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.log-card-date {
+  font-size: 0.78rem;
+  color: var(--text-dim);
+  font-weight: 500;
+}
+
+.log-card-badges {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.log-card-actions {
+  display: flex;
+  gap: 2px;
+  flex-shrink: 0;
+  opacity: 0.4;
+  transition: opacity var(--transition);
+}
+.log-card:hover .log-card-actions { opacity: 1; }
+@media (hover: none) { .log-card-actions { opacity: 1; } }
+
+/* plan name */
+.log-card-name {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.3;
+}
+
+/* detail row */
+.log-card-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: baseline;
+  margin-top: 2px;
+}
+
+.log-detail {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.log-notes {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text-dim);
+}
