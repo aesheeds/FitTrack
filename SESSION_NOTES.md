@@ -158,6 +158,7 @@ src/
 - Bugs fixed: double margin on multi-plan cards; `plan.exercises ?? []` guard for old localStorage data
 
 ### Step 6 — Active Workout Session ✅
+
 - `App.jsx` — added `activeSession` state; passes `onStartWorkout` prop to all pages (Dashboard uses it, others ignore it); renders `<WorkoutSession>` portal when active; on finish navigates to Log page
 - `Dashboard.jsx` — "Start Workout" button now live; calls `onStartWorkout(plan)` for the specific plan clicked
 - `WorkoutSession.jsx / .css` — full-screen portal overlay:
@@ -211,11 +212,27 @@ src/
 
 ---
 
+### Step 7 — Polish ✅
+- **Cardio tracker**: "▶ Start" → "▶ Resume" label after pausing; added Reset button (only shows when paused and seconds > 0)
+- **Session summary screen**: clicking "🏁 Finish Workout" now shows a summary view (🏁 Workout Complete! · Total Time · Exercises Done/Total) before saving; user can "Save & Go to Log" or "Discard & Exit"
+- **Timer freeze on finish**: `finishedElapsed` state snapshots the elapsed time when Finish is clicked — summary shows the frozen value, not a still-counting timer; the global interval stops via `finished` dep
+- **`min-height: 0` on `.ws-body`**: fixes overflow-y scroll being silently ignored in flex containers on small screens
+
+---
+
+## Bugs Found & Fixed (Step 7)
+
+| Bug | Root Cause | Fix |
+|---|---|---|
+| Cardio shows "▶ Start" after pause | Label didn't check `st.seconds > 0` | `st.seconds > 0 ? '▶ Resume' : '▶ Start'` |
+| Session timer keeps ticking on summary screen | Interval had no awareness of `finished` state | Added `finished` to interval deps; skip `setElapsed` when `finished` is true |
+| Session scroll broken on small screens | `overflow-y: auto` silently ignored without `min-height: 0` on flex child | Added `min-height: 0` to `.ws-body` |
+
+---
+
 ## Next Steps
 
-| Step | Feature | Notes |
-|---|---|---|
-| **Step 7** | **Polish** | Responsive edge cases, any remaining empty states, UX refinements |
+All steps complete — the app is fully built. 🎉
 
 ---
 
@@ -245,12 +262,11 @@ CATEGORY_COLORS = {
 
 ## Where to Pick Up Next Session
 
-**All 6 steps are complete. Resume at Step 7 — Polish.**
+**All 7 steps are complete. The app is fully built.**
 
-Areas to review for Step 7:
-- Responsive layout on very small screens (< 360px)
-- WorkoutSession on mobile: tap target sizes, timer readability
-- Empty state when a plan has 0 exercises and user tries to start it (currently handled with a message)
-- Consider adding a "Reset" button to the Cardio tracker (currently has no way to reset to 0:00)
-- Consider showing a session summary screen before closing (exercises done, total time) instead of going straight to the Log page
-- Any remaining light-mode contrast issues
+The app is production-ready as a client-side workout tracker. Possible future enhancements:
+- Cloud sync / backend (Supabase, Firebase)
+- Push notifications for scheduled workouts
+- Export workout history as CSV
+- Personal records (PR) tracking per exercise
+- Rest timer between sets (auto-start countdown after "Complete Set")

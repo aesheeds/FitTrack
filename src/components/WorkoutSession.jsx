@@ -21,16 +21,18 @@ export default function WorkoutSession({ plan, onFinish, onCancel }) {
   const [currentIdx, setCurrentIdx] = useState(0);
   const [states, setStates] = useState(() => exercises.map(initExerciseState));
   const [elapsed, setElapsed] = useState(0);
+  const [finished, setFinished] = useState(false);
+  const [finishedElapsed, setFinishedElapsed] = useState(0);
   const startRef = useRef(Date.now());
 
-  // Global session timer
+  // Global session timer — stops once user hits Finish
   useEffect(() => {
-    const id = setInterval(
-      () => setElapsed(Math.floor((Date.now() - startRef.current) / 1000)),
-      1000
-    );
+    const id = setInterval(() => {
+      if (!finished)
+        setElapsed(Math.floor((Date.now() - startRef.current) / 1000));
+    }, 1000);
     return () => clearInterval(id);
-  }, []);
+  }, [finished]);
 
   // Per-exercise interval — only runs when current exercise timer is active
   const currentRunning = states[currentIdx]?.running ?? false;
@@ -58,8 +60,15 @@ export default function WorkoutSession({ plan, onFinish, onCancel }) {
     setStates(prev => prev.map((s, i) => i === idx ? { ...s, ...patch } : s));
   }
 
+  // Show summary screen — don't log yet
   function handleFinish() {
-    const durationMins = Math.max(1, Math.round(elapsed / 60));
+    setFinishedElapsed(elapsed);
+    setFinished(true);
+  }
+
+  // Called from summary screen — log and navigate
+  function handleSaveAndClose() {
+    const durationMins = Math.max(1, Math.round(finishedElapsed / 60));
     addLog({
       planId:   plan.id,
       planName: plan.name,
@@ -94,11 +103,42 @@ export default function WorkoutSession({ plan, onFinish, onCancel }) {
     );
   }
 
-  const ex    = exercises[currentIdx];
-  const st    = states[currentIdx];
-  const isFirst = currentIdx === 0;
-  const isLast  = currentIdx === exercises.length - 1;
+  const ex       = exercises[currentIdx];
+  const st       = states[currentIdx];
+  const isFirst  = currentIdx === 0;
+  const isLast   = currentIdx === exercises.length - 1;
   const doneCount = states.filter(s => s.done).length;
+
+  // ── Summary screen ────────────────────────────────────────────────────────
+  if (finished) {
+    return createPortal(
+      <div className="ws-overlay">
+        <div className="ws-summary">
+          <span className="ws-summary-icon">🏁</span>
+          <h2 className="ws-summary-title">Workout Complete!</h2>
+          <p className="ws-summary-plan">{plan.name}</p>
+          <div className="ws-summary-stats">
+            <div className="ws-summary-stat">
+              <span className="ws-summary-value">{formatDuration(finishedElapsed)}</span>
+              <span className="ws-summary-label">Total Time</span>
+            </div>
+            <div className="ws-summary-divider" />
+            <div className="ws-summary-stat">
+              <span className="ws-summary-value">{doneCount}/{exercises.length}</span>
+              <span className="ws-summary-label">Exercises Done</span>
+            </div>
+          </div>
+          <button className="btn btn-success btn-lg" onClick={handleSaveAndClose}>
+            Save &amp; Go to Log
+          </button>
+          <button className="btn btn-ghost btn-sm" onClick={onCancel}>
+            Discard &amp; Exit
+          </button>
+        </div>
+      </div>,
+      document.body
+    );
+  }
 
   return createPortal(
     <div className="ws-overlay">
@@ -254,6 +294,7 @@ function RepsTracker({ ex, st, onUpdate }) {
 function CardioTracker({ ex, st, onUpdate }) {
   const targetSecs = (ex.duration || 0) * 60;
   const progress   = targetSecs > 0 ? Math.min(1, st.seconds / targetSecs) : null;
+  const startLabel = st.running ? '⏸ Pause' : st.seconds > 0 ? '▶ Resume' : '▶ Start';
 
   return (
     <div className="ws-tracker">
@@ -273,7 +314,7 @@ function CardioTracker({ ex, st, onUpdate }) {
           className={`btn ${st.running ? 'btn-secondary' : 'btn-primary'}`}
           onClick={() => onUpdate({ running: !st.running })}
         >
-          {st.running ? '⏸ Pause' : '▶ Start'}
+          {startLabel}
         </button>
         <button
           className="btn btn-success btn-sm"
@@ -281,6 +322,14 @@ function CardioTracker({ ex, st, onUpdate }) {
         >
           ✓ Done
         </button>
+        {!st.running && st.seconds > 0 && (
+          <button
+            className="btn btn-ghost btn-sm"
+            onClick={() => onUpdate({ seconds: 0, running: false, done: false })}
+          >
+            Reset
+          </button>
+        )}
       </div>
     </div>
   );
